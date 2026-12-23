@@ -81,7 +81,7 @@ const BUDGET_DATA: Record<BudgetTab, BudgetConfig> = {
       {
         id: 'gpu4',
         label: 'GPU4 · 7g.94gb',
-        detail: 'Qwen3.5-27B Dense FP8 · кодирование, длинный контекст и L3 DLP',
+        detail: 'Muse-Glimmer-1.5-30B FP8 + DFlash-2 · кодинг-агенты, 1M+ ctx, рефакторинг',
         value: 94,
         unit: 'ГБ',
         share: '16,7%',
@@ -359,8 +359,8 @@ const FAILOVER_RULES: FailoverRule[] = [
   {
     id: 'f-gpu4',
     event: 'Отказ GPU4',
-    impact: 'Недоступен Qwen3.5-27B Dense',
-    action: 'IDE-ассистенты и L3 DLP перемаршрутизируются на Qwen4-35B-A3B (GPU2–3); web_search переходит в строгий fail-closed до восстановления L3-классификатора.',
+    impact: 'Недоступна Muse-Glimmer-1.5-30B (+ DFlash-2)',
+    action: 'Автономные IDE/CLI-агенты перемаршрутизируются на Qwen4-35B-A3B (GPU2–3) или Qwen3.5-122B-A10B (GPU0–1) с пониженной скоростью.',
     severity: 'warn',
   },
   {
@@ -730,9 +730,9 @@ const ArchitectureDiagram: React.FC = () => (
         {
           x: 559,
           w: 189,
-          title: 'GPU4 · Dense',
-          model: 'Qwen3.5-27B FP8',
-          meta: 'Code/L3 DLP · 94 ГБ',
+          title: 'GPU4 · Glimmer 1.5',
+          model: 'Glimmer-1.5-30B FP8',
+          meta: 'Code Agents · DFlash-2',
           accent: false,
         },
         {

@@ -291,7 +291,7 @@ const NODES: GraphNode[] = [
     description:
       'Флагман-оркестратор на NVLink-паре (600 GB/s): сложный анализ нормативки, многошаговое планирование и архитектурный режим IDE.',
     failureMode: 'Режим Degraded Mode: сложные задачи перенаправляются без потери сервиса; падает потолок качества сложных рассуждений.',
-    fallbackAction: 'Автоматический переезд алиаса corp-orchestrator на GPU4 (Qwen3.5-27B) или реплику Qwen4-35B (GPU2–3).',
+    fallbackAction: 'Автоматический переезд алиаса corp-orchestrator на GPU4 (Glimmer-1.5-30B) или реплику Qwen4-35B (GPU2–3).',
     slaNote: 'Upgrade-ready под Qwen4-100B+',
   },
   {
@@ -312,19 +312,19 @@ const NODES: GraphNode[] = [
   },
   {
     id: 'gpu-dense',
-    label: 'GPU4 · Dense 27B',
-    sublabel: 'Qwen3.5-27B · Резерв',
+    label: 'GPU4 · Glimmer 30B',
+    sublabel: 'Glimmer-1.5 · DFlash-2',
     col: 4,
     row: 2,
     layerName: 'GPU 6× H100',
-    protocol: 'SGLang FP8 · 94 ГБ',
+    protocol: 'vLLM FP8 + DFlash-2 · 94 ГБ',
     criticality: 'degradable',
     contours: ['inference'],
     description:
-      'Плотная модель для точного нормативного синтеза, строгого кодинга без MoE-дрейфа и «горячего» резерва при отказе GPU0–1.',
-    failureMode: 'Нагрузка распределяется на GPU2–3 (Qwen4-35B-A3B); снижается резервная ёмкость на случай аварии оркестратора.',
-    fallbackAction: 'Автоматический fallback маршрута corp-dense на corp-fast (GPU2–3) через LiteLLM.',
-    slaNote: 'Горячий резерв · 56 ГБ KV-cache',
+      'Muse-Glimmer-1.5-30B (29,6B dense, 1M+ ctx, GQA 32Q/2KV, ViT-G/14) для автономных IDE/CLI-агентов, терминала и автоматизации. Требует согласования ИБ/РФ (Meta).',
+    failureMode: 'Нагрузка распределяется на GPU2–3 (Qwen4-35B-A3B); снижается качество автономного кодинга в терминале и резерв на случай аварии оркестратора.',
+    fallbackAction: 'Автоматический fallback маршрута corp-agent-code на corp-fast (GPU2–3) или drop-in замена на Qwen3.5-27B Dense.',
+    slaNote: 'Горячий резерв · 49 ГБ KV-cache',
   },
   {
     id: 'gpu-mig',
@@ -476,7 +476,7 @@ const FAILURE_MATRIX: FailureMatrixRow[] = [
     reactionVariant: 'warn',
     keepsWorking: 'Чат, RAG, IDE, FIM, DLP, песочницы',
     stopsOrDegrades: 'Снижается глубина сложных рассуждений и архитектуры',
-    autoAction: 'Переключение алиаса corp-orchestrator на GPU4 (27B) или GPU2–3',
+    autoAction: 'Переключение алиаса corp-orchestrator на GPU4 (Glimmer 30B) или GPU2–3',
   },
   {
     nodeId: 'web-dlp',

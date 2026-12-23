@@ -275,24 +275,24 @@ const GPU_SLOTS: GpuSlotSpec[] = [
   {
     id: 'gpu4',
     label: 'GPU4',
-    shortTitle: 'Qwen3.5-27B Dense',
+    shortTitle: 'Muse-Glimmer-1.5-30B',
     capacityGb: 94,
     topology: 'PCIe Gen5 · 7g.94gb',
-    modelId: 'Qwen/Qwen3.5-27B',
-    architecture: 'Dense Transformer (27B active)',
-    license: 'Apache 2.0',
-    quantization: 'FP8',
-    parallelism: 'TP=1',
-    engine: 'SGLang',
-    weightsGb: 28.5,
-    kvCacheGb: 56.5,
-    runtimeGb: 9.0,
-    maxContext: '131K–262K',
-    role: 'Генерация кода и строгого JSON, SQL-аналитика, верификатор и L3-судья DLP',
+    modelId: 'meta-models/Muse-Glimmer-1.5-30B',
+    architecture: 'Dense 29.6B (52 слоя, local-global 2048, GQA 32Q/2KV) + ViT-G/14',
+    license: 'Apache 2.0 (Meta*)',
+    quantization: 'FP8 + DFlash-2',
+    parallelism: 'TP=1 + speculative drafter',
+    engine: 'vLLM v1 + DFlash-2',
+    weightsGb: 35.0,
+    kvCacheGb: 49.0,
+    runtimeGb: 10.0,
+    maxContext: '1M+ (1 048 576)',
+    role: 'Автономные IDE/CLI кодинг-агенты, рефакторинг, терминал и автоматизация (DeepSWE 74,1%)',
     highlights: [
-      'Плотная (Dense) архитектура даёт предсказуемый результат на длинных патчах и сложных схемах JSON.',
-      '56,5 ГБ свободной HBM3 под KV-кэш поддерживают десятки параллельных IDE-сессий.',
-      'Выделенный fallback-слот на случай деградации флаговой пары GPU0–1.',
+      'Веса 31,0 ГБ FP8 + 4,0 ГБ DFlash-2 drafter; GQA 32Q/2KV и локально-глобальное внимание экономят KV-кэш на длинном контексте.',
+      'Лидер до 40B по агентам: DeepSWE v1.1 ~74,1%, Terminal-Bench 4.1 ~34,9%, AutomationBench ~65,0%; чаще отказывается, чем галлюцинирует.',
+      'Комплаенс РФ/КИИ: Apache-2.0, но требуется согласование ИБ/юристов из-за происхождения (Meta); drop-in fallback — Qwen3.5-27B Dense.',
     ],
   },
   {
@@ -333,7 +333,7 @@ const FOCUS_OPTIONS: Array<{ id: ModelFocusId; label: string }> = [
   { id: 'all', label: 'Все модели' },
   { id: 'orchestrator', label: 'Оркестратор (122B)' },
   { id: 'chat_rag', label: 'Чат и RAG (Qwen4 35B)' },
-  { id: 'code_dense', label: 'Код (27B)' },
+  { id: 'code_dense', label: 'Код-агенты (Glimmer 30B)' },
   { id: 'edge_mig', label: 'MIG (FIM / Поиск / Guard)' },
 ];
 
@@ -385,10 +385,10 @@ const WORKLOAD_MODELS: WorkloadModelSpec[] = [
     note: 'MoE ~10B active, планирование',
   },
   {
-    id: 'qwen35-27b',
-    name: 'Qwen3.5-27B Dense',
-    placement: 'GPU4 · FP8 · TP=1',
-    engine: 'SGLang',
+    id: 'glimmer-15-30b',
+    name: 'Muse-Glimmer-1.5-30B',
+    placement: 'GPU4 · FP8 + DFlash-2 · TP=1',
+    engine: 'vLLM v1',
     focus: 'code_dense',
     kind: 'llm',
     replicas: 1,
@@ -398,14 +398,14 @@ const WORKLOAD_MODELS: WorkloadModelSpec[] = [
       orchestrator: 0.16,
       mixed_peak: 0.17,
     },
-    peakTokPerUser: 49,
-    maxClusterTokPerSec: 1480,
-    baseTtftMs: 215,
-    ttftKneeUsers: 24,
-    kvUsersLimit: 105,
+    peakTokPerUser: 76,
+    maxClusterTokPerSec: 1580,
+    baseTtftMs: 210,
+    ttftKneeUsers: 22,
+    kvUsersLimit: 130,
     slaOkMs: 800,
     slaWarnMs: 1850,
-    note: 'Dense 27B, код и JSON',
+    note: 'Dense 29.6B + DFlash-2 (DeepSWE 74,1%)',
   },
   {
     id: 'qwen35-9b-fim',
@@ -507,7 +507,7 @@ const WORKLOAD_MODELS: WorkloadModelSpec[] = [
 const ENGINE_MATRIX: EngineRow[] = [
   {
     name: 'SGLang',
-    role: 'Основной движок LLM (GPU0–4 + MIG 2g)',
+    role: 'Основной движок Qwen (GPU0–3 + MIG 2g)',
     cacheArch: 'RadixAttention (дерево KV-блоков) + HiCache (RAM/NVMe)',
     structuredOut: 'XGrammar (нулевой оверхед на маски)',
     quantization: 'FP8 (W8A8), BF16, AWQ, GPTQ',
@@ -518,13 +518,13 @@ const ENGINE_MATRIX: EngineRow[] = [
   },
   {
     name: 'vLLM v1',
-    role: 'Визуальный RAG (MIG 3g) и Guard (MIG 1g)',
-    cacheArch: 'PagedAttention + Automatic Prefix Caching (APC)',
+    role: 'Glimmer 1.5 (GPU4, DFlash-2), VL RAG (MIG 3g), Guard (MIG 1g)',
+    cacheArch: 'PagedAttention + Automatic Prefix Caching (APC) + DFlash-2',
     structuredOut: 'XGrammar / Outlines / Guidance',
     quantization: 'FP8, BF16, INT4/AWQ, Marlin',
     multiLora: 'Зрелая (hot-swap десятков адаптеров)',
-    pros: 'Богатый Pooling/Embedding/Score API для Qwen3-VL, самая широкая матрица поддержки новых моделей Day-0.',
-    tradeoffs: 'Чуть выше накладные расходы CPU-планировщика на экстремально длинных общих префиксах по сравнению с RadixAttention.',
+    pros: 'Нативная поддержка DFlash-2 speculative decoding для Glimmer 1.5, Pooling/Score API для Qwen3-VL и Day-0 релизы.',
+    tradeoffs: 'Чуть выше накладные расходы CPU-планировщика на длинных общих префиксах; эффект DFlash-2 падает на большом batch.',
     isPrimary: true,
   },
   {
@@ -807,6 +807,18 @@ export const ModelsSection: React.FC = () => {
             (188 ГБ) сегодня обслуживает{' '}
             <span className="font-mono text-primary">Qwen3.5-122B-A10B FP8</span> и остаётся
             готовой к апгрейду на будущие open-weight чекпоинты Qwen4-100B+.
+          </p>
+          <p>
+            На <span className="font-mono text-primary">GPU4</span> (94 ГБ) под автономных IDE/CLI
+            кодинг-агентов и автоматизацию развёрнута{' '}
+            <span className="font-mono text-primary">Muse-Glimmer-1.5-30B</span> (Meta, 18 дек.
+            2026, Apache 2.0, 29,6B dense + <span className="font-mono text-primary">DFlash-2</span>
+            , контекст 1M+, GQA 32Q/2KV, DeepSWE v1.1{' '}
+            <span className="font-mono text-primary tabular-nums">74,1%</span>, Terminal-Bench{' '}
+            <span className="font-mono text-primary tabular-nums">34,9%</span>, AutomationBench{' '}
+            <span className="font-mono text-primary tabular-nums">65,0%</span>). Оговорка для
+            РФ/КИИ: из-за происхождения (Meta) требуется согласование с ИБ и юристами; drop-in
+            резерв на тот же слот — <span className="font-mono text-primary">Qwen3.5-27B Dense</span>.
           </p>
         </div>
       </Callout>

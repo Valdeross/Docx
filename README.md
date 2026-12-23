@@ -13,7 +13,7 @@
 
 ## Разделы портала (клавиши `1`–`8`)
 1. **01 / Обзор и архитектура** — бюджеты VRAM/RAM/NVMe, SVG-схема кластера, `1×6` vs `3×2 HA`, Degraded Mode.
-2. **02 / Модели и движки** — стек Qwen 4 (`Qwen4-35B-A3B` FP8, 1M ctx, нативная мультимодальность) + `Qwen3.5-122B-A10B` + `Qwen3.5-27B` + спецмодели (`Qwen3-VL-Embedding/Reranker-8B`, `BGE-M3`, `Qwen3Guard-4B`), карта GPU/MIG, интерактивный симулятор нагрузки (`25/100/250/500` чел.) и сравнение движков (`SGLang`, `vLLM v1`, `TensorRT-LLM`, `HF TEI`).
+2. **02 / Модели и движки** — стек Qwen 4 (`Qwen4-35B-A3B` FP8, 1M ctx, нативная мультимодальность) + `Qwen3.5-122B-A10B` + `Muse-Glimmer-1.5-30B` (`GPU4`, FP8 + `DFlash-2`, drop-in fallback `Qwen3.5-27B`) + спецмодели (`Qwen3-VL-Embedding/Reranker-8B`, `BGE-M3`, `Qwen3Guard-4B`), карта GPU/MIG, интерактивный симулятор нагрузки (`25/100/250/500` чел.) и сравнение движков (`SGLang`, `vLLM v1`, `TensorRT-LLM`, `HF TEI`).
 3. **03 / RAG и поиск 10+ ТБ** — математика сжатия 12 ТБ → 350 ГБ → 4 ТБ NVMe, гибридный поиск с AD SID pre-filter (<750 мс p95), ETL/OCR и ограниченный Web Search (`SearXNG` DMZ).
 4. **04 / Безопасность и FinOps** — RBAC/ABAC (тиры 0–4), OBO JWT, HITL, песочницы `Kata/Firecracker`, 5-уровневый Fail-Closed Web DLP и on-prem FinOps.
 5. **05 / Стек и сложности** — фильтруемая матрица стека (8 слоёв) и реестр 10 критических ловушек внедрения.

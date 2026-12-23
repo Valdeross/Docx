@@ -354,7 +354,7 @@ const RISK_ITEMS: RiskItem[] = [
     rootCause:
       'Единый узел 1×6 является точкой единого отказа (SPOF) на уровне сервера, питания и NVLink-пар при отсутствии горячего резервного узла.',
     mitigation:
-      'Настроить автоматический Degraded Mode в LiteLLM: при падении GPU0–1 алиас corp-orchestrator переключается на Qwen3.5-27B или Qwen4-35B-A3B на выживших картах; зафиксировать ЗИП/NBD SLA. Для SLA 99,9% предусмотреть переход на 3×2 multi-node HA.',
+      'Настроить автоматический Degraded Mode в LiteLLM: при падении GPU0–1 алиас corp-orchestrator переключается на Muse-Glimmer-1.5-30B (GPU4) или Qwen4-35B-A3B на выживших картах; зафиксировать ЗИП/NBD SLA. Для SLA 99,9% предусмотреть переход на 3×2 multi-node HA.',
     controlMetric: 'Failover: автопереключение алиаса < 30 с · NBD/ЗИП на площадке',
   },
 ];
